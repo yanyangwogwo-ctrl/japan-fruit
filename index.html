@@ -39,7 +39,7 @@ h1{font-weight:900;font-size:clamp(28px,4.2vw,44px);line-height:1.05;letter-spac
     
   </div>
   <div class="legend">
-    <span><i class="sw" style="background:var(--D)"></i>深色（最盛期）</span>
+    <span><i class="sw" style="background:var(--D)"></i>深色（當造）</span>
     <span><i class="sw" style="background:var(--L)"></i>淺色（有出貨）</span>
     <span><i class="sw" style="background:transparent;outline:2px solid #fff"></i>今日所在旬</span>
     <span><i class="sw mkD"></i>斜紋＝其他市場數據推算</span>
@@ -106,7 +106,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
     <label hidden class="f adv">水果<select id="fr"></select></label>
   <label class="f adv">產地<select id="rg"></select></label>
   <label hidden class="f adv">月份<select id="mo"></select></label>
-  <label hidden class="chk adv"><input type="checkbox" id="pk">只看最盛期</label>
+  <label hidden class="chk adv"><input type="checkbox" id="pk">只看當造</label>
   <div hidden class="f adv">分組<div class="seg" role="group"><button type="button" id="byF" aria-pressed="true">按水果</button><button type="button" id="byR" aria-pressed="false">按產地</button></div></div>
   <div hidden class="f adv">排序<div class="seg" role="group"><button type="button" id="soN" aria-pressed="true">當季優先</button><button type="button" id="soP" aria-pressed="false">原表次序</button></div></div>
   <button hidden type="button" class="btn adv" id="rst">重設</button>
@@ -187,19 +187,19 @@ body:not(.adv-on) .row:hover{background:none}
 </style>
 <main class="band cal"><div class="wrap">
   <div class="stick">
-    <div class="mrow sim2"><p class="ml">本月最盛期<b id="m0l"></b></p><div class="cats" id="m0" role="group" aria-label="本月最盛期"></div></div>
-    <div class="mrow sim2"><p class="ml">下月最盛期<b id="m1l"></b></p><div class="cats" id="m1" role="group" aria-label="下月最盛期"></div></div>
-    <div class="mrow" id="mbar" hidden><p class="ml">最盛期<b id="mbl"></b></p><div class="cats" id="mb" role="group" aria-label="當月最盛期"></div></div>
+    <div class="mrow sim2"><p class="ml">本月當造<b id="m0l"></b></p><div class="cats" id="m0" role="group" aria-label="本月當造"></div></div>
+    <div class="mrow sim2"><p class="ml">下月當造<b id="m1l"></b></p><div class="cats" id="m1" role="group" aria-label="下月當造"></div></div>
+    <div class="mrow" id="mbar" hidden><p class="ml">當造<b id="mbl"></b></p><div class="cats" id="mb" role="group" aria-label="當月當造"></div></div>
     <div class="mh" id="mh"><span></span></div>
   </div>
   <div id="out"></div>
   <div class="note adv">
-    <p>撳月份會只顯示嗰個月有出貨嘅水果，按最盛期產地數、再按有出貨產地數排，上面會出嗰個月嘅最盛期圖示；只揀類別或者產地時，月份列會用淺色／深色標示有出貨／最盛期嘅月份。</p>
-    <p>排序（冇揀月份時）：按今日所在旬嘅當季程度排，最盛期最前、有出貨其次，未出貨嘅按幾時開始出貨排，越快越前。水果按佢最當季嗰個品種組計分，少過 3 行嘅品種組按比例降權，免得單一冷門品種帶起成個類別。</p>
+    <p>撳月份會只顯示嗰個月有出貨嘅水果，按當造產地數、再按有出貨產地數排，上面會出嗰個月嘅當造圖示；只揀類別或者產地時，月份列會用淺色／深色標示有出貨／當造嘅月份。</p>
+    <p>排序（冇揀月份時）：按今日所在旬嘅當季程度排，當造最前、有出貨其次，未出貨嘅按幾時開始出貨排，越快越前。水果按佢最當季嗰個品種組計分，少過 3 行嘅品種組按比例降權，免得單一冷門品種帶起成個類別。</p>
     <p>羅馬拼音用平文式（長音加橫線，例如 kōsui）。<i class="dn"></i> 表示東京標準音嘅音高喺嗰個音節之後跌落（例如 mi<i class="dn"></i>kan＝「mi」高、「kan」低）；冇呢個記號即係平板型（第一拍低，之後一直高，唔跌）；虛線底＝重音未能可靠推算，只標讀音。重音取自東京大學 OJAD「スズキクン」：常用字用辭典重音，品種名係規則推算，未必同產地叫法一樣。</p>
     <p>奇異果同臍橙唔喺東京青果產期表入面，用農水省 2025 全國主要市場旬別數據推算（只計佔全年 2% 以上、出現 3 旬以上嘅產地；農水省每旬只列頭 5 個產地），同樣用斜紋顯示。</p>
-    <p>斜紋行係東京青果冇分、但其他市場有分嘅細類：名古屋嘅章姫、さがほのか（分產地）、白鳳（分產地），同福岡將富士蘋果分成サンふじ（唔套袋）同ふじ（有袋）。呢啲行冇東京產期，係由該市場 2025 逐月交易量推算（≥ 高峰 50%＝最盛期，≥ 10%＝有出貨）。</p>
-    <p>撳任何一行會展開文字版產期，同埋其他市場同出口香港嘅實際數量對比（藍色越深＝越多，每條各自按自己最大值計）。原 PDF 冇附圖例：深色、淺色係照原表顏色搬過嚟，一般解作「最盛期」同「有出貨」。</p>
+    <p>斜紋行係東京青果冇分、但其他市場有分嘅細類：名古屋嘅章姫、さがほのか（分產地）、白鳳（分產地），同福岡將富士蘋果分成サンふじ（唔套袋）同ふじ（有袋）。呢啲行冇東京產期，係由該市場 2025 逐月交易量推算（≥ 高峰 50%＝當造，≥ 10%＝有出貨）。</p>
+    <p>撳任何一行會展開文字版產期，同埋其他市場同出口香港嘅實際數量對比（藍色越深＝越多，每條各自按自己最大值計）。原 PDF 冇附圖例：深色、淺色係照原表顏色搬過嚟，一般解作「當造」同「有出貨」。</p>
     <p>對比資料（全部 2025 年）：農林水產省「青果物卸売市場調査（旬別結果）」主要卸売市場計，每旬每品目只列頭 5 位產地；名古屋市中央卸売市場「果実品目別・産地別・市場別取扱高」；福岡市中央卸売市場青果年報（月別數字包括所有產地同進口，產地只有全年數）；徳島市中央卸売市場年報第 21 表；財務省貿易統計（出口去香港，國碼 108，只分 HS 編碼，唔分品種同產地）。各市場品目分類唔同，例如「その他」類別會包含幾個品種，展開時會列明用咗邊個品目。</p>
     <p>資料：東京青果株式会社 <a href="https://www.tokyo-seika.co.jp/business/origin/">産地カレンダー</a>（2022 年版 PDF）。原表以東京青果 1–12 月入荷實績，列出數量較多嘅產地，按都道府縣代碼排序。「品種別」表冇分產地；「H」開頭嘅車厘子品種係溫室（ハウス）貨。</p>
   </div>
@@ -270,10 +270,10 @@ function merge(rs){const all=[];for(const [a,b] of rs){const l=all[all.length-1]
   if(all.length>1&&all[0][0]===0&&all[all.length-1][1]===36){const l=all.pop();all[0]=[l[0],all[0][1]+36];}
   return all.map(([a,b])=>b>36?pn(a)+'–翌年'+pn(b-37):span(a,b)).join('、');}
 function detail(s){const rs=runs(s);const pk=rs.filter(x=>x[2]==='D');
-  return '出貨：'+(rs.length?merge(rs):'—')+(pk.length?'　最盛期：'+merge(pk):'');}
-function bar(r){return `<div class="bar">`+runs(r.s).map(([a,b,c])=>`<i class="${c}" style="grid-column:${a+1}/${b+1}" title="${span(a,b)} ${c==='D'?'最盛期':'有出貨'}"></i>`).join('')+
+  return '出貨：'+(rs.length?merge(rs):'—')+(pk.length?'　當造：'+merge(pk):'');}
+function bar(r){return `<div class="bar">`+runs(r.s).map(([a,b,c])=>`<i class="${c}" style="grid-column:${a+1}/${b+1}" title="${span(a,b)} ${c==='D'?'當造':'有出貨'}"></i>`).join('')+
   `<s class="now" style="grid-column:${NOW+1}/${NOW+2}"></s>`+(S.mo>=0?`<s class="sel" style="grid-column:${S.mo*3+1}/${S.mo*3+4}"></s>`:'')+`</div>`;}
-function row(r,label,ro,ic){return `<div class="row${r.m?' mk':''}" data-i="${r.i}"><div class="lb">${ic||''}${esc(label)}${r.n?`<em>${esc(r.n)}</em>`:''}${ro||''}</div>${bar(r)}<div class="det">${r.m?`<p class="cc" style="padding-left:0">東京青果冇呢個細分。呢行由${r.m}市場 2025 逐月交易量推算：每月量達該行高峰 50% 當最盛期，達 10% 當有出貨；每個月當 3 旬計。</p>`:''}<div class="cx"></div></div></div>`;}
+function row(r,label,ro,ic){return `<div class="row${r.m?' mk':''}" data-i="${r.i}"><div class="lb">${ic||''}${esc(label)}${r.n?`<em>${esc(r.n)}</em>`:''}${ro||''}</div>${bar(r)}<div class="det">${r.m?`<p class="cc" style="padding-left:0">東京青果冇呢個細分。呢行由${r.m}市場 2025 逐月交易量推算：每月量達該行高峰 50% 算當造，達 10% 當有出貨；每個月當 3 旬計。</p>`:''}<div class="cx"></div></div></div>`;}
 
 let CMP=null,CMPP=null;
 const loadCmp=()=>CMPP||(CMPP=fetch('cmp.json').then(x=>{if(!x.ok) throw new Error(x.status);return x.json();}).then(j=>(CMP=j)));
@@ -313,7 +313,7 @@ async function openFruit(btn){const box=btn.closest('.grp').querySelector('.fx')
 async function openRow(el){const cx=el.querySelector('.cx');if(!cx||cx.dataset.done)return;if(!S.adv){cx.textContent='';return;}cx.textContent='載入對比數據中…';
   try{await loadCmp();cx.innerHTML=panel(D.rows[+el.dataset.i]);cx.dataset.done='1';}catch(e){cx.textContent='對比數據載入唔到，請重新整理頁面。';}}
 
-/* 當季程度：參考旬（揀咗月份就用該月，否則用今日）最盛期 2、有出貨 1、冇 0；
+/* 當季程度：參考旬（揀咗月份就用該月，否則用今日）當造 2、有出貨 1、冇 0；
    同分再睇之後兩旬（或下個月）會唔會出貨，再同分睇幾時開始出貨（越快越前）。 */
 const V=c=>c==='D'?2:c==='L'?1:0;
 function season(r){const s=r.s;const at=i=>V(s[((i%36)+36)%36]);const mx=(a,b)=>{let m=0;for(let i=a;i<=b;i++)m=Math.max(m,at(i));return m;};
@@ -335,18 +335,18 @@ function render(){
   document.querySelectorAll('#mh button').forEach(b=>b.classList.toggle('on',+b.dataset.m===+MOf()));
   const R=D.rows.filter(r=>match(r));const sz=!S.adv||S.so==='now';const by=S.adv?S.by:'f';
   const MS=S.adv&&S.mo>=0;const pkM=r=>MS&&segM(r,S.mo).includes('D');
-  // 揀咗月份：顯示該月最盛期 bar（冇揀類別＝大類；揀咗類別＝類別入面嘅品目），受產地影響
+  // 揀咗月份：顯示該月當造 bar（冇揀類別＝大類；揀咗類別＝類別入面嘅品目），受產地影響
   $('mbar').hidden=!MS;
   if(MS){$('mbl').textContent=MN[S.mo];const base=D.rows.filter(r=>(!S.rg||r.r===S.rg)&&segM(r,S.mo).includes('D'));let h2='';
     if(S.cat===''){const c=D.cats.map((n,ci)=>({ci,n:base.filter(r=>D.fruits[r.f].c===ci).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n||a.ci-b.ci);
       h2=c.map(x=>`<button type="button" data-c="${x.ci}" aria-pressed="false">${icImg(D.ic.c[x.ci])}${esc(D.cats[x.ci])}</button>`).join('');}
     else{const c=D.fruits.map((f,fi)=>({fi,n:base.filter(r=>r.f===fi&&f.c==S.cat).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n||a.fi-b.fi);
       h2=c.map(x=>`<button type="button" data-f="${x.fi}" aria-pressed="${String(S.fr)===String(x.fi)}">${icImg(D.ic.f[x.fi])}${esc(shortZ(D.fruits[x.fi].z))}</button>`).join('');}
-    $('mb').innerHTML=h2||'<span class="none">呢個月冇最盛期</span>';}
-  // 只揀咗類別／產地：月份列標示有出貨（淺）同最盛期（深）嘅月份
+    $('mb').innerHTML=h2||'<span class="none">呢個月冇當造</span>';}
+  // 只揀咗類別／產地：月份列標示有出貨（淺）同當造（深）嘅月份
   const showRange=S.adv&&!MS&&(S.cat!==''||S.rg||S.fr!=='');
   document.querySelectorAll('#mh button').forEach(b=>{const m=+b.dataset.m;let k=0;if(showRange){for(const r of R){const s=segM(r,m);if(s.includes('D')){k=2;break;}if(/L/.test(s))k=1;}}b.classList.toggle('rg1',k===1);b.classList.toggle('rg2',k===2);});
-  // 計分用嘅行：套用類別／水果／產地／搜尋，但唔套用月份同最盛期篩選，等排名反映成個水果嘅情況
+  // 計分用嘅行：套用類別／水果／產地／搜尋，但唔套用月份同當造篩選，等排名反映成個水果嘅情況
   const B=D.rows.filter(r=>match(r,true));const SC=new Map(B.map(r=>[r,season(r)]));
   const byScore=(a,b)=>SC.get(b).v-SC.get(a).v||a.i-b.i;
   const gScore=rs=>avg(rs.map(r=>SC.get(r).v));
@@ -379,9 +379,9 @@ function render(){
     const vs=R.filter(r=>!r.r);if(sz)vs.sort(byScore);
     if(vs.length){vs.forEach(r=>order.push(r));h+=`<section class="grp"><h2>品種別<small>原表冇分產地</small>${chip(B.filter(r=>!r.r))}</h2>`+vs.map(r=>row(r,lab(r),lro(r),lic(r))).join('')+'</section>';}
   }
-  $('out').innerHTML=h||(S.adv?'<p class="empty">冇符合條件嘅水果。試下揀其他產地或者類別。</p>':'<p class="empty">而家冇符合嘅最盛期水果。想睇全年資料，撳「進階功能」。</p>');
+  $('out').innerHTML=h||(S.adv?'<p class="empty">冇符合條件嘅水果。試下揀其他產地或者類別。</p>':'<p class="empty">而家冇符合嘅當造水果。想睇全年資料，撳「進階功能」。</p>');
   const nf=new Set(R.map(r=>r.f)).size,np=new Set(R.filter(r=>r.r).map(r=>r.r)).size;
-  $('sum').innerHTML=!S.adv?(S.pick?`<span><b>${R.length}</b> 行${MN[S.pick.m]}最盛期</span>`:`<span><b>${nf}</b> 種水果而家最盛期</span>`):`<span>顯示 <b>${R.length}</b> 行 · ${nf} 種水果 · ${np} 個產地</span>`+(S.mo>=0?`<span>${MN[S.mo]}${S.pk?'最盛期':'有出貨'}</span>`:'')+`<span>今日：${pn(NOW)}</span>`+(sz?`<span>按${S.mo>=0?MN[S.mo]:pn(NOW)}當季程度排序</span>`:'<span>按原表次序</span>');
+  $('sum').innerHTML=!S.adv?(S.pick?`<span><b>${R.length}</b> 行${MN[S.pick.m]}當造</span>`:`<span><b>${nf}</b> 種水果而家當造</span>`):`<span>顯示 <b>${R.length}</b> 行 · ${nf} 種水果 · ${np} 個產地</span>`+(S.mo>=0?`<span>${MN[S.mo]}${S.pk?'當造':'有出貨'}</span>`:'')+`<span>今日：${pn(NOW)}</span>`+(sz?`<span>按${S.mo>=0?MN[S.mo]:pn(NOW)}當季程度排序</span>`:'<span>按原表次序</span>');
   window.__R=order;save();}
 
 $('q').addEventListener('input',e=>{S.q=e.target.value;render();});
