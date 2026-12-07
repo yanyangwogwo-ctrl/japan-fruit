@@ -50,6 +50,12 @@ h1{font-weight:900;font-size:clamp(28px,4.2vw,44px);line-height:1.05;letter-spac
 .ctl{background:var(--panel);border-bottom:1px solid var(--line);padding-block:14px}
 .ctl .wrap{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:end}
 [hidden]{display:none!important}
+#cats{padding-top:11px}
+.cats button{position:relative}
+.cats .tag{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;line-height:1;padding:3px 6px;border-radius:9px;white-space:nowrap;background:var(--D);color:#1a0f08}
+.cats .tag.nx{background:var(--L);color:#3a2a1f}
+.mh>span .tdy{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:4px 12px;min-height:30px;cursor:pointer}
+.mh>span .tdy[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 body:not(.adv-on) .adv{display:none!important}
 body.adv-on .sim,body.adv-on .sim2{display:none!important}
 .bl{flex-basis:100%;margin:4px 0 -6px;font-size:13px;color:var(--mute)}
@@ -60,17 +66,6 @@ body:not(.adv-on) .mh button{pointer-events:none}
 .mh button.rg1{background:var(--L)}
 .mh button.rg2{background:var(--D);color:#1a0f08}
 .mh button.on{background:var(--ink)!important;color:var(--bg)!important}
-.tgl{flex-basis:100%;display:flex;justify-content:flex-end;align-items:center;gap:8px;font-size:15px;margin-bottom:-4px;user-select:none}
-.tgl .swt{display:flex;flex:0 0 auto;cursor:pointer;position:relative}
-.tgl .swt i{flex:0 0 48px}
-.tgl .tl{font:inherit;font-size:15px;background:none;border:0;padding:6px 2px;color:var(--mute);cursor:pointer;min-height:36px}
-body:not(.adv-on) .tgl .tl[data-v="0"],body.adv-on .tgl .tl[data-v="1"]{color:var(--ink);font-weight:700}
-.tgl input{position:absolute;opacity:0;width:1px;height:1px}
-.tgl i{position:relative;width:48px;height:28px;border-radius:14px;background:var(--line);transition:background .15s}
-.tgl i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgb(0 0 0/.3);transition:transform .15s}
-.tgl input:checked+i{background:var(--D)}
-.tgl input:checked+i::after{transform:translateX(20px)}
-.tgl input:focus-visible+i{outline:2px solid var(--ink);outline-offset:2px}
 .sim{margin:6px 0 0;font-size:16px}
 .cats{flex-basis:100%;display:flex;gap:6px;overflow-x:auto;padding:2px 1px 4px;scrollbar-width:thin}
 .cats button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:50px;min-height:56px;padding:4px 5px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font:inherit;font-size:12px;color:var(--ink);cursor:pointer;white-space:nowrap}
@@ -98,10 +93,10 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 #csvbox{display:none;width:100%;height:120px;font:13px/1.4 ui-monospace,monospace;margin-top:8px}
 </style>
 <section class="band ctl" aria-label="篩選"><div class="wrap">
-  <div class="tgl"><button type="button" class="tl" data-v="0">當季</button><label class="swt"><input type="checkbox" id="advt" role="switch" aria-label="依種類/月份"><i aria-hidden="true"></i></label><button type="button" class="tl" data-v="1">依種類/月份</button></div>
+  
   <label hidden class="f q adv">搜尋（水果／品種／產地，中日文都得）<input type="search" id="q" placeholder="例：シャイン、士多啤梨、熊本、廣島"></label>
-  <p class="bl adv">類別</p>
-  <div class="cats adv" id="cats" role="group" aria-label="類別"></div>
+  <p class="bl">類別</p>
+  <div class="cats" id="cats" role="group" aria-label="類別"></div>
   <label class="f" hidden>類別<select id="cat"></select></label>
     <label hidden class="f adv">水果<select id="fr"></select></label>
   <label class="f adv">產地<select id="rg"></select></label>
@@ -187,21 +182,19 @@ body:not(.adv-on) .row:hover{background:none}
 </style>
 <main class="band cal"><div class="wrap">
   <div class="stick">
-    <div class="mrow sim2"><p class="ml">本月當造<b id="m0l"></b></p><div class="cats" id="m0" role="group" aria-label="本月當造"></div></div>
-    <div class="mrow sim2"><p class="ml">下月當造<b id="m1l"></b></p><div class="cats" id="m1" role="group" aria-label="下月當造"></div></div>
-    <div class="mrow" id="mbar" hidden><p class="ml">當造<b id="mbl"></b></p><div class="cats" id="mb" role="group" aria-label="當月當造"></div></div>
     <div class="mh" id="mh"><span></span></div>
   </div>
   <div id="out"></div>
-  <div class="note adv">
-    <p>撳月份會只顯示嗰個月有出貨嘅水果，按當造產地數、再按有出貨產地數排，上面會出嗰個月嘅當造圖示；只揀類別或者產地時，月份列會用淺色／深色標示有出貨／當造嘅月份。</p>
-    <p>排序（冇揀月份時）：按今日所在旬嘅當季程度排，當造最前、有出貨其次，未出貨嘅按幾時開始出貨排，越快越前。水果按佢最當季嗰個品種組計分，少過 3 行嘅品種組按比例降權，免得單一冷門品種帶起成個類別。</p>
+  <div class="note">
+    <p>用法：類別上嘅「本月當造」「下月當造」標籤顯示而家同下個月當造嘅類別。撳類別會列出嗰類全年所有產地同品種，月份列用淺色／深色標示有出貨／當造嘅月份；撳月份只列出嗰個月當造嘅水果，類別改為標示「X月當造」；撳「本月」返回今日。類別、月份同產地可以一齊用。</p>
+    <p>排序：揀咗月份就按嗰個月當造產地數排；否則按今日所在旬嘅當季程度排，當造最前、有出貨其次，未出貨嘅按幾時開始出貨排，越快越前。水果按佢最當季嗰個品種組計分，少過 3 行嘅品種組按比例降權，免得單一冷門品種帶起成個類別。</p>
     <p>羅馬拼音用平文式（長音加橫線，例如 kōsui）。<i class="dn"></i> 表示東京標準音嘅音高喺嗰個音節之後跌落（例如 mi<i class="dn"></i>kan＝「mi」高、「kan」低）；冇呢個記號即係平板型（第一拍低，之後一直高，唔跌）；虛線底＝重音未能可靠推算，只標讀音。重音取自東京大學 OJAD「スズキクン」：常用字用辭典重音，品種名係規則推算，未必同產地叫法一樣。</p>
     <p>奇異果同臍橙唔喺東京青果產期表入面，用農水省 2025 全國主要市場旬別數據推算（只計佔全年 2% 以上、出現 3 旬以上嘅產地；農水省每旬只列頭 5 個產地），同樣用斜紋顯示。</p>
     <p>斜紋行係東京青果冇分、但其他市場有分嘅細類：名古屋嘅章姫、さがほのか（分產地）、白鳳（分產地），同福岡將富士蘋果分成サンふじ（唔套袋）同ふじ（有袋）。呢啲行冇東京產期，係由該市場 2025 逐月交易量推算（≥ 高峰 50%＝當造，≥ 10%＝有出貨）。</p>
-    <p>撳任何一行會展開文字版產期，同埋其他市場同出口香港嘅實際數量對比（藍色越深＝越多，每條各自按自己最大值計）。原 PDF 冇附圖例：深色、淺色係照原表顏色搬過嚟，一般解作「當造」同「有出貨」。</p>
+    <p>撳任何一行會展開其他市場同出口香港嘅實際數量對比（藍色越深＝越多，每條各自按自己最大值計）。原 PDF 冇附圖例：深色、淺色係照原表顏色搬過嚟，一般解作「當造」同「有出貨」。</p>
     <p>對比資料（全部 2025 年）：農林水產省「青果物卸売市場調査（旬別結果）」主要卸売市場計，每旬每品目只列頭 5 位產地；名古屋市中央卸売市場「果実品目別・産地別・市場別取扱高」；福岡市中央卸売市場青果年報（月別數字包括所有產地同進口，產地只有全年數）；徳島市中央卸売市場年報第 21 表；財務省貿易統計（出口去香港，國碼 108，只分 HS 編碼，唔分品種同產地）。各市場品目分類唔同，例如「その他」類別會包含幾個品種，展開時會列明用咗邊個品目。</p>
     <p>資料：東京青果株式会社 <a href="https://www.tokyo-seika.co.jp/business/origin/">産地カレンダー</a>（2022 年版 PDF）。原表以東京青果 1–12 月入荷實績，列出數量較多嘅產地，按都道府縣代碼排序。「品種別」表冇分產地；「H」開頭嘅車厘子品種係溫室（ハウス）貨。</p>
+    <p>版本 v0.2</p>
   </div>
 </div></main>
 
@@ -229,13 +222,12 @@ D.rows.forEach((r,i)=>{r.i=i;const f=D.fruits[r.f];r.ro=[roOf(f.j),roOf(r.g),roO
 
 const S={q:'',cat:'',fr:'',rg:'',mo:-1,pk:false,by:'f',so:'now',adv:false,pick:null};
 try{Object.assign(S,JSON.parse(localStorage.getItem('jpfruit-v3')||'{}'));}catch(e){}
-S.adv=false;S.pick=null;S.mo=-1;S.fr='';
+S.adv=true;S.pick=null;S.mo=-1;S.fr='';S.cat='';S.rg='';
 const save=()=>{try{localStorage.setItem('jpfruit-v3',JSON.stringify(S));}catch(e){}};
 
 $('cat').innerHTML='<option value="">全部類別</option>'+D.cats.map((c,i)=>`<option value="${i}">${esc(c)}</option>`).join('');
-$('cats').innerHTML=`<button type="button" data-c="" aria-pressed="true"><span style="font-size:15px;line-height:28px">全部</span></button>`+D.cats.map((c,i)=>`<button type="button" data-c="${i}" aria-pressed="false">${icImg(D.ic.c[i])}${esc(c)}</button>`).join('');
-$('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.cat=(b.dataset.c===S.cat&&b.dataset.c!=='')?'':b.dataset.c;S.fr='';S.pick=null;render();});
-['m0','m1'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=+b.dataset.c,m=+b.dataset.m;S.pick=(S.pick&&S.pick.c===c&&S.pick.m===m)?null:{c,m};render();const t=$('out').getBoundingClientRect().top+scrollY-document.querySelector('.stick').offsetHeight;if(scrollY>t)scrollTo({top:t});}));
+$('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.cat=b.dataset.c===S.cat?'':b.dataset.c;S.fr='';render();});
+
 const fillFr=()=>{const fs=D.fruits.map((f,i)=>[f,i]).filter(([f])=>S.cat===''||f.c==S.cat);
   $('fr').innerHTML='<option value="">全部水果</option>'+fs.map(([f,i])=>`<option value="${i}">${esc(f.j)}（${esc(f.z)}）</option>`).join('');
   if(S.fr!==''&&!fs.some(([,i])=>i==S.fr))S.fr='';$('fr').value=S.fr;};
@@ -243,7 +235,7 @@ const fillRg=()=>{const c={};D.rows.forEach(r=>{if(r.r&&(S.cat===''||D.fruits[r.
   $('rg').innerHTML='<option value="">全部產地</option>'+D.area.map(([a,s,e])=>{const ps=D.pref.slice(s,e).filter(p=>c[p]);return ps.length?`<optgroup label="${esc(a)}">`+ps.map(p=>`<option value="${esc(p)}">${esc(p)}（${c[p]}）</option>`).join('')+'</optgroup>':'';}).join('');
   if(S.rg&&!c[S.rg])S.rg='';$('rg').value=S.rg;};
 $('mo').innerHTML='<option value="-1">全年</option>'+MN.map((m,i)=>`<option value="${i}">${m}</option>`).join('');
-$('mh').innerHTML='<span></span>'+MN.map((m,i)=>`<button type="button" data-m="${i}" class="${i===Math.floor(NOW/3)?'now':''}" aria-label="只看${m}">${i+1}<span class="hm">月</span></button>`).join('');
+$('mh').innerHTML='<span><button type="button" class="tdy" id="today">本月</button></span>'+MN.map((m,i)=>`<button type="button" data-m="${i}" class="${i===Math.floor(NOW/3)?'now':''}" aria-label="只看${m}">${i+1}<span class="hm">月</span></button>`).join('');
 
 const inNow=r=>r.s[NOW]==='D';
 const M0=Math.floor(NOW/3),M1=(M0+1)%12;
@@ -254,16 +246,12 @@ const MOf=()=>S.adv?S.mo:(S.pick?S.pick.m:-1);
 function fruitBar(m,id){const c=D.cats.map((name,ci)=>({ci,n:D.rows.filter(r=>D.fruits[r.f].c===ci&&inMonth(r,m)).length})).filter(x=>x.n).sort((a,b)=>(b.n-a.n)||a.ci-b.ci);
   $(id).innerHTML=c.map(x=>`<button type="button" data-c="${x.ci}" data-m="${m}" aria-pressed="${!!S.pick&&S.pick.c===x.ci&&S.pick.m===m}">${icImg(D.ic.c[x.ci])}${esc(D.cats[x.ci])}</button>`).join('')||'<span class="none">冇</span>';}
 function match(r,base){const f=D.fruits[r.f];
-  if(S.adv&&S.cat!==''&&f.c!=S.cat)return false;
-  if(!S.adv){if(S.pick){if(f.c!==S.pick.c)return false;if(!base&&!inMonth(r,S.pick.m))return false;}else if(!base&&!inNow(r))return false;}
-  else{if(S.fr!==''&&r.f!=S.fr)return false;
-  if(S.rg&&r.r!==S.rg)return false;}
-  if(S.adv&&S.q){const t=norm(S.q.trim());if(t&&!t.split(/\s+/).every(w=>r.h.includes(w)))return false;}
-  if(base||!S.adv)return true;
-  const want=S.pk?'D':'DL';
-  if(S.mo>=0){const seg=r.s.slice(S.mo*3,S.mo*3+3);if(![...seg].some(c=>want.includes(c)))return false;}
-  else if(S.pk&&!r.s.includes('D'))return false;
-  return true;}
+  if(S.cat!==''&&f.c!=S.cat)return false;
+  if(S.rg&&r.r!==S.rg)return false;
+  if(base)return true;
+  if(S.mo>=0)return segM(r,S.mo).includes('D');      // 揀咗月份：只要嗰個月當造
+  if(S.cat!==''||S.rg)return true;                    // 只揀類別／產地：全年
+  return inNow(r);}                                   // 預設：而家當造
 function runs(s){const o=[];let i=0;while(i<36){let j=i;while(j<36&&s[j]===s[i])j++;if(s[i]!=='.')o.push([i,j,s[i]]);i=j;}return o;}
 function span(a,b){return a===b-1?pn(a):pn(a)+'–'+pn(b-1);}
 function merge(rs){const all=[];for(const [a,b] of rs){const l=all[all.length-1];if(l&&l[1]===a)l[1]=b;else all.push([a,b]);}
@@ -325,27 +313,26 @@ function season(r){const s=r.s;const at=i=>V(s[((i%36)+36)%36]);const mx=(a,b)=>
 const avg=a=>a.reduce((x,y)=>x+y,0)/(a.length||1);
 function render(){
   Object.assign(S,{q:'',pk:false,by:'f',so:'now'});if(!(S.mo>=0))S.fr='';
-  document.body.classList.toggle('adv-on',!!S.adv);$('advt').checked=!!S.adv;
+  S.adv=true;document.body.classList.add('adv-on');
   if(S.pick&&!(S.pick.c in D.cats))S.pick=null;
-  $('m0l').textContent=MN[M0];$('m1l').textContent=MN[M1];if(!S.adv){fruitBar(M0,'m0');fruitBar(M1,'m1');}
-  if(!S.adv){const ok=new Set(D.rows.filter(inNow).map(r=>D.fruits[r.f].c));document.querySelectorAll('#cats button').forEach(b=>{b.hidden=b.dataset.c!==''&&!ok.has(+b.dataset.c);});if(S.cat!==''&&!ok.has(+S.cat))S.cat='';}else document.querySelectorAll('#cats button').forEach(b=>b.hidden=false);
-  $('q').value=S.q;$('cat').value=S.cat;document.querySelectorAll('#cats button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===String(S.cat))));fillFr();fillRg();$('mo').value=S.mo;$('pk').checked=S.pk;
+  // 類別：本月／下月（或者揀咗嘅月份）當造嘅排先，按當造產地數排，並喺邊框加標籤；受產地篩選影響
+  {const rr=D.rows.filter(r=>!S.rg||r.r===S.rg);const pk=(ci,m)=>rr.filter(r=>D.fruits[r.f].c===ci&&segM(r,m).includes('D')).length;
+   const all=D.cats.map((n,ci)=>ci);let groups;
+   if(S.mo>=0){const a=all.filter(ci=>pk(ci,S.mo)).sort((x,y)=>pk(y,S.mo)-pk(x,S.mo)||x-y);groups=[[a,MN[S.mo]+'當造','']];}
+   else{const a=all.filter(ci=>pk(ci,M0)).sort((x,y)=>pk(y,M0)-pk(x,M0)||x-y);const b=all.filter(ci=>!a.includes(ci)&&pk(ci,M1)).sort((x,y)=>pk(y,M1)-pk(x,M1)||x-y);groups=[[a,'本月當造',''],[b,'下月當造',' nx']];}
+   const tagged=groups.flatMap(g=>g[0]);const rest=all.filter(ci=>!tagged.includes(ci));
+   const btn=(ci,t,c)=>`<button type="button" data-c="${ci}" aria-pressed="${S.cat===String(ci)}">${t?`<span class="tag${c}">${t}</span>`:''}${icImg(D.ic.c[ci])}${esc(D.cats[ci])}</button>`;
+   $('cats').innerHTML=groups.map(([a,t,c])=>a.map(ci=>btn(ci,t,c)).join('')).join('')+rest.map(ci=>btn(ci,'','')).join('');}
+  $('today').setAttribute('aria-pressed',String(S.mo<0&&S.cat===''&&!S.rg));
+  $('q').value=S.q;$('cat').value=S.cat;fillFr();fillRg();$('mo').value=S.mo;$('pk').checked=S.pk;
   $('byF').setAttribute('aria-pressed',S.by==='f');$('byR').setAttribute('aria-pressed',S.by==='r');
   $('soN').setAttribute('aria-pressed',S.so==='now');$('soP').setAttribute('aria-pressed',S.so!=='now');
-  document.querySelectorAll('#mh button').forEach(b=>b.classList.toggle('on',+b.dataset.m===+MOf()));
+  document.querySelectorAll('#mh button[data-m]').forEach(b=>b.classList.toggle('on',+b.dataset.m===S.mo));
   const R=D.rows.filter(r=>match(r));const sz=!S.adv||S.so==='now';const by=S.adv?S.by:'f';
   const MS=S.adv&&S.mo>=0;const pkM=r=>MS&&segM(r,S.mo).includes('D');
-  // 揀咗月份：顯示該月當造 bar（冇揀類別＝大類；揀咗類別＝類別入面嘅品目），受產地影響
-  $('mbar').hidden=!MS;
-  if(MS){$('mbl').textContent=MN[S.mo];const base=D.rows.filter(r=>(!S.rg||r.r===S.rg)&&segM(r,S.mo).includes('D'));let h2='';
-    if(S.cat===''){const c=D.cats.map((n,ci)=>({ci,n:base.filter(r=>D.fruits[r.f].c===ci).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n||a.ci-b.ci);
-      h2=c.map(x=>`<button type="button" data-c="${x.ci}" aria-pressed="false">${icImg(D.ic.c[x.ci])}${esc(D.cats[x.ci])}</button>`).join('');}
-    else{const c=D.fruits.map((f,fi)=>({fi,n:base.filter(r=>r.f===fi&&f.c==S.cat).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n||a.fi-b.fi);
-      h2=c.map(x=>`<button type="button" data-f="${x.fi}" aria-pressed="${String(S.fr)===String(x.fi)}">${icImg(D.ic.f[x.fi])}${esc(shortZ(D.fruits[x.fi].z))}</button>`).join('');}
-    $('mb').innerHTML=h2||'<span class="none">呢個月冇當造</span>';}
   // 只揀咗類別／產地：月份列標示有出貨（淺）同當造（深）嘅月份
-  const showRange=S.adv&&!MS&&(S.cat!==''||S.rg||S.fr!=='');
-  document.querySelectorAll('#mh button').forEach(b=>{const m=+b.dataset.m;let k=0;if(showRange){for(const r of R){const s=segM(r,m);if(s.includes('D')){k=2;break;}if(/L/.test(s))k=1;}}b.classList.toggle('rg1',k===1);b.classList.toggle('rg2',k===2);});
+  const showRange=!MS&&(S.cat!==''||S.rg);
+  document.querySelectorAll('#mh button[data-m]').forEach(b=>{const m=+b.dataset.m;let k=0;if(showRange){for(const r of R){const s=segM(r,m);if(s.includes('D')){k=2;break;}if(/L/.test(s))k=1;}}b.classList.toggle('rg1',k===1);b.classList.toggle('rg2',k===2);});
   // 計分用嘅行：套用類別／水果／產地／搜尋，但唔套用月份同當造篩選，等排名反映成個水果嘅情況
   const B=D.rows.filter(r=>match(r,true));const SC=new Map(B.map(r=>[r,season(r)]));
   const byScore=(a,b)=>SC.get(b).v-SC.get(a).v||a.i-b.i;
@@ -379,7 +366,7 @@ function render(){
     const vs=R.filter(r=>!r.r);if(sz)vs.sort(byScore);
     if(vs.length){vs.forEach(r=>order.push(r));h+=`<section class="grp"><h2>品種別<small>原表冇分產地</small>${chip(B.filter(r=>!r.r))}</h2>`+vs.map(r=>row(r,lab(r),lro(r),lic(r))).join('')+'</section>';}
   }
-  $('out').innerHTML=h||(S.adv?'<p class="empty">冇符合條件嘅水果。試下揀其他產地或者類別。</p>':'<p class="empty">而家冇符合嘅當造水果。想睇全年資料，撳「進階功能」。</p>');
+  $('out').innerHTML=h||'<p class="empty">冇符合條件嘅水果。試下揀其他月份、類別或者產地。</p>';
   const nf=new Set(R.map(r=>r.f)).size,np=new Set(R.filter(r=>r.r).map(r=>r.r)).size;
   $('sum').innerHTML=!S.adv?(S.pick?`<span><b>${R.length}</b> 行${MN[S.pick.m]}當造</span>`:`<span><b>${nf}</b> 種水果而家當造</span>`):`<span>顯示 <b>${R.length}</b> 行 · ${nf} 種水果 · ${np} 個產地</span>`+(S.mo>=0?`<span>${MN[S.mo]}${S.pk?'當造':'有出貨'}</span>`:'')+`<span>今日：${pn(NOW)}</span>`+(sz?`<span>按${S.mo>=0?MN[S.mo]:pn(NOW)}當季程度排序</span>`:'<span>按原表次序</span>');
   window.__R=order;save();}
@@ -394,13 +381,10 @@ $('byF').addEventListener('click',()=>{S.by='f';render();});
 $('byR').addEventListener('click',()=>{S.by='r';render();});
 $('soN').addEventListener('click',()=>{S.so='now';render();});
 $('soP').addEventListener('click',()=>{S.so='pdf';render();});
-// leaving 依種類/月份 clears its month pick (and the item picked from the month bar)
-const setAdv=v=>{if(!v){S.mo=-1;S.fr='';}S.adv=v;render();};
-$('advt').addEventListener('change',e=>setAdv(e.target.checked));
-document.querySelectorAll('.tgl .tl').forEach(b=>b.addEventListener('click',()=>setAdv(b.dataset.v==='1')));
+
 $('rst').addEventListener('click',()=>{Object.assign(S,{q:'',cat:'',fr:'',rg:'',mo:-1,pk:false,by:'f',so:'now'});$('csvbox').style.display='none';render();});
-$('mh').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S.adv)return;const m=+b.dataset.m;S.mo=S.mo===m?-1:m;if(S.mo<0)S.fr='';render();});
-$('mb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c!==undefined){const c=b.dataset.c;S.cat=S.cat===c?'':c;S.fr='';}else{const f=b.dataset.f;S.fr=String(S.fr)===f?'':f;}render();});
+$('mh').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='today'){Object.assign(S,{mo:-1,cat:'',rg:'',fr:''});render();return;}const m=+b.dataset.m;S.mo=S.mo===m?-1:m;if(S.mo<0)S.fr='';render();});
+
 $('out').addEventListener('click',e=>{const fb=e.target.closest('.fxb');if(fb){openFruit(fb);return;}if(e.target.closest('a')||e.target.closest('.det')||e.target.closest('.fx'))return;const r=e.target.closest('.row');if(r&&S.adv){r.classList.toggle('open');if(r.classList.contains('open'))openRow(r);}});
 $('cp').addEventListener('click',async()=>{
   const head=['類別','水果','中文','分組','品種','產地','備考','出貨期',...Array.from({length:36},(_,i)=>pn(i))];
