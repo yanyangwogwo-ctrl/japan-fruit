@@ -150,6 +150,8 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .ct{font-size:13px;color:var(--ink);margin:0}
 .row{display:grid;grid-template-columns:var(--lab) minmax(0,1fr);align-items:center;min-height:28px;border-bottom:1px solid var(--hair);cursor:pointer}
 .row:hover{background:var(--panel)}
+body:not(.adv-on) .row{cursor:default}
+body:not(.adv-on) .row:hover{background:none}
 .lb{font-size:14px;padding-right:8px;line-height:1.25;overflow-wrap:anywhere}
 .lb em{font-style:normal;font-size:12px;color:var(--mute);margin-left:4px}
 .bar{position:relative;display:grid;grid-template-columns:repeat(36,minmax(0,1fr));height:17px;background:var(--empty)}
@@ -271,7 +273,7 @@ function detail(s){const rs=runs(s);const pk=rs.filter(x=>x[2]==='D');
   return '出貨：'+(rs.length?merge(rs):'—')+(pk.length?'　最盛期：'+merge(pk):'');}
 function bar(r){return `<div class="bar">`+runs(r.s).map(([a,b,c])=>`<i class="${c}" style="grid-column:${a+1}/${b+1}" title="${span(a,b)} ${c==='D'?'最盛期':'有出貨'}"></i>`).join('')+
   `<s class="now" style="grid-column:${NOW+1}/${NOW+2}"></s>`+(S.mo>=0?`<s class="sel" style="grid-column:${S.mo*3+1}/${S.mo*3+4}"></s>`:'')+`</div>`;}
-function row(r,label,ro,ic){return `<div class="row${r.m?' mk':''}" data-i="${r.i}"><div class="lb">${ic||''}${esc(label)}${r.n?`<em>${esc(r.n)}</em>`:''}${ro||''}</div>${bar(r)}<div class="det"><p class="dt">${esc(detail(r.s))}</p>${r.m?`<p class="cc" style="padding-left:0">東京青果冇呢個細分。呢行由${r.m}市場 2025 逐月交易量推算：每月量達該行高峰 50% 當最盛期，達 10% 當有出貨；每個月當 3 旬計。</p>`:''}<div class="cx"></div></div></div>`;}
+function row(r,label,ro,ic){return `<div class="row${r.m?' mk':''}" data-i="${r.i}"><div class="lb">${ic||''}${esc(label)}${r.n?`<em>${esc(r.n)}</em>`:''}${ro||''}</div>${bar(r)}<div class="det">${r.m?`<p class="cc" style="padding-left:0">東京青果冇呢個細分。呢行由${r.m}市場 2025 逐月交易量推算：每月量達該行高峰 50% 當最盛期，達 10% 當有出貨；每個月當 3 旬計。</p>`:''}<div class="cx"></div></div></div>`;}
 
 let CMP=null,CMPP=null;
 const loadCmp=()=>CMPP||(CMPP=fetch('cmp.json').then(x=>{if(!x.ok) throw new Error(x.status);return x.json();}).then(j=>(CMP=j)));
@@ -296,7 +298,7 @@ function panel(r){const c=CMP.combos[CMP.row[r.i]];const ex=c[5];const P=r.r;con
   if(ex[3]){const its=c[3].map(k=>CMP.tk[k]);const v=P?addA(its.map(x=>x.r[P]),12):addA(its.map(x=>x.t),12);
     if(v)out.push(block('徳島','2025 月別',v,12,(i,x)=>`${MN[i]}：${ft(x)} t`,`${c[3].join('+')} · `+(P?`${P}產 · `:'合計 · ')+capOf(v,12,'t')));}
   if(!out.length) return `<p class="cc" style="padding-left:0">呢行冇同${P?'產地同品種':'品種'}完全對應嘅市場數字。整體數字可以撳上面「${esc(f.j)}」旁邊嘅「全類數字」睇。</p>`;
-  return `<div class="cmp"><h4>${esc(P?P+'產':r.v)}嘅市場數字<span class="hkey"><i></i>少 → 多</span></h4>${out.join('')}</div>`;}
+  return `<div class="cmp"><h4>${esc(P?P+'產':r.v)}嘅市場數字${out.some(x=>x.includes('class="hs"><i'))?'<span class="hkey"><i></i>少 → 多</span>':''}</h4>${out.join('')}</div>`;}
 function fruitPanel(fi){const cs=[...new Set(D.rows.filter(r=>r.f===fi).map(r=>CMP.row[r.i]))].map(i=>CMP.combos[i]);
   const uniq=a=>[...new Set(a)];const M=uniq(cs.map(c=>c[0]).filter(Boolean)),N=uniq(cs.flatMap(c=>c[1])),FK=uniq(cs.flatMap(c=>c[2])),TK=uniq(cs.flatMap(c=>c[3])),HK=uniq(cs.flatMap(c=>c[4]));
   const sec=(t,lines)=>lines.length?`<h4>${esc(t)}</h4>`+lines.join(''):'';const out=[];
@@ -399,7 +401,7 @@ document.querySelectorAll('.tgl .tl').forEach(b=>b.addEventListener('click',()=>
 $('rst').addEventListener('click',()=>{Object.assign(S,{q:'',cat:'',fr:'',rg:'',mo:-1,pk:false,by:'f',so:'now'});$('csvbox').style.display='none';render();});
 $('mh').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S.adv)return;const m=+b.dataset.m;S.mo=S.mo===m?-1:m;if(S.mo<0)S.fr='';render();});
 $('mb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c!==undefined){const c=b.dataset.c;S.cat=S.cat===c?'':c;S.fr='';}else{const f=b.dataset.f;S.fr=String(S.fr)===f?'':f;}render();});
-$('out').addEventListener('click',e=>{const fb=e.target.closest('.fxb');if(fb){openFruit(fb);return;}if(e.target.closest('a')||e.target.closest('.det')||e.target.closest('.fx'))return;const r=e.target.closest('.row');if(r){r.classList.toggle('open');if(r.classList.contains('open'))openRow(r);}});
+$('out').addEventListener('click',e=>{const fb=e.target.closest('.fxb');if(fb){openFruit(fb);return;}if(e.target.closest('a')||e.target.closest('.det')||e.target.closest('.fx'))return;const r=e.target.closest('.row');if(r&&S.adv){r.classList.toggle('open');if(r.classList.contains('open'))openRow(r);}});
 $('cp').addEventListener('click',async()=>{
   const head=['類別','水果','中文','分組','品種','產地','備考','出貨期',...Array.from({length:36},(_,i)=>pn(i))];
   const q=v=>/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
