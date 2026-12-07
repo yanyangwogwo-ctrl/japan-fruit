@@ -60,7 +60,11 @@ body:not(.adv-on) .mh button{pointer-events:none}
 .mh button.rg1{background:var(--L)}
 .mh button.rg2{background:var(--D);color:#1a0f08}
 .mh button.on{background:var(--ink)!important;color:var(--bg)!important}
-.tgl{flex-basis:100%;display:flex;justify-content:flex-end;align-items:center;gap:10px;font-size:15px;color:var(--ink);cursor:pointer;margin-bottom:-4px;user-select:none}
+.tgl{flex-basis:100%;display:flex;justify-content:flex-end;align-items:center;gap:8px;font-size:15px;margin-bottom:-4px;user-select:none}
+.tgl .swt{display:flex;flex:0 0 auto;cursor:pointer;position:relative}
+.tgl .swt i{flex:0 0 48px}
+.tgl .tl{font:inherit;font-size:15px;background:none;border:0;padding:6px 2px;color:var(--mute);cursor:pointer;min-height:36px}
+body:not(.adv-on) .tgl .tl[data-v="0"],body.adv-on .tgl .tl[data-v="1"]{color:var(--ink);font-weight:700}
 .tgl input{position:absolute;opacity:0;width:1px;height:1px}
 .tgl i{position:relative;width:48px;height:28px;border-radius:14px;background:var(--line);transition:background .15s}
 .tgl i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgb(0 0 0/.3);transition:transform .15s}
@@ -94,7 +98,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 #csvbox{display:none;width:100%;height:120px;font:13px/1.4 ui-monospace,monospace;margin-top:8px}
 </style>
 <section class="band ctl" aria-label="篩選"><div class="wrap">
-  <label class="tgl"><span>進階功能</span><input type="checkbox" id="advt" role="switch"><i aria-hidden="true"></i></label>
+  <div class="tgl"><button type="button" class="tl" data-v="0">當季</button><label class="swt"><input type="checkbox" id="advt" role="switch" aria-label="依種類/月份"><i aria-hidden="true"></i></label><button type="button" class="tl" data-v="1">依種類/月份</button></div>
   <label hidden class="f q adv">搜尋（水果／品種／產地，中日文都得）<input type="search" id="q" placeholder="例：シャイン、士多啤梨、熊本、廣島"></label>
   <p class="bl adv">類別</p>
   <div class="cats adv" id="cats" role="group" aria-label="類別"></div>
@@ -388,7 +392,10 @@ $('byF').addEventListener('click',()=>{S.by='f';render();});
 $('byR').addEventListener('click',()=>{S.by='r';render();});
 $('soN').addEventListener('click',()=>{S.so='now';render();});
 $('soP').addEventListener('click',()=>{S.so='pdf';render();});
-$('advt').addEventListener('change',e=>{S.adv=e.target.checked;render();});
+// leaving 依種類/月份 clears its month pick (and the item picked from the month bar)
+const setAdv=v=>{if(!v){S.mo=-1;S.fr='';}S.adv=v;render();};
+$('advt').addEventListener('change',e=>setAdv(e.target.checked));
+document.querySelectorAll('.tgl .tl').forEach(b=>b.addEventListener('click',()=>setAdv(b.dataset.v==='1')));
 $('rst').addEventListener('click',()=>{Object.assign(S,{q:'',cat:'',fr:'',rg:'',mo:-1,pk:false,by:'f',so:'now'});$('csvbox').style.display='none';render();});
 $('mh').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S.adv)return;const m=+b.dataset.m;S.mo=S.mo===m?-1:m;if(S.mo<0)S.fr='';render();});
 $('mb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c!==undefined){const c=b.dataset.c;S.cat=S.cat===c?'':c;S.fr='';}else{const f=b.dataset.f;S.fr=String(S.fr)===f?'':f;}render();});
