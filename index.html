@@ -239,7 +239,7 @@ const fillFr=()=>{const fs=D.fruits.map((f,i)=>[f,i]).filter(([f])=>S.cat===''||
   $('fr').innerHTML='<option value="">全部水果</option>'+fs.map(([f,i])=>`<option value="${i}">${esc(f.j)}（${esc(f.z)}）</option>`).join('');
   if(S.fr!==''&&!fs.some(([,i])=>i==S.fr))S.fr='';$('fr').value=S.fr;};
 const fillRg=()=>{const c={};D.rows.forEach(r=>{if(r.r&&(S.cat===''||D.fruits[r.f].c==S.cat))c[r.r]=(c[r.r]||0)+1;});
-  $('rg').innerHTML='<option value="">全部產地</option>'+D.area.map(([a,s,e])=>{const ps=D.pref.slice(s,e).filter(p=>c[p]);return ps.length?`<optgroup label="${esc(a)}">`+ps.map(p=>`<option value="${esc(p)}">${esc(p)}（${c[p]}）</option>`).join('')+'</optgroup>':'';}).join('');
+  $('rg').innerHTML='<option value="">全部產地</option>'+D.area.map(([a,s,e])=>{const ps=D.pref.slice(s,e).filter(p=>c[p]);return ps.length?`<optgroup label="${esc(a)}">`+ps.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('')+'</optgroup>':'';}).join('');
   if(S.rg&&!c[S.rg])S.rg='';$('rg').value=S.rg;};
 $('mo').innerHTML='<option value="-1">全年</option>'+MN.map((m,i)=>`<option value="${i}">${m}</option>`).join('');
 $('mh').innerHTML='<span><button type="button" class="tdy" id="today">本月</button></span>'+MN.map((m,i)=>`<button type="button" data-m="${i}" class="${i===Math.floor(NOW/3)?'now':''}" aria-label="只看${m}">${i+1}<span class="hm">月</span></button>`).join('');
