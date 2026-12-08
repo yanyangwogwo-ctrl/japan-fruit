@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>日本當造水果</title>
+<title>從批發數據找日本當造水果</title>
 <style>
 /* VOICE everyday reference tool, calm and dense
    IDEA the Tokyo Seika 産地カレンダー sheet: persimmon title strip, grid of 上中下旬 cells
@@ -35,7 +35,8 @@ h1{font-weight:900;font-size:clamp(28px,4.2vw,44px);line-height:1.05;letter-spac
 </style>
 <header class="band top"><div class="wrap">
   <div>
-    <h1>日本當造水果</h1>
+    <h1>從批發數據找日本當造水果</h1>
+    <p class="src">主要來源：東京都中央卸賣市場 大田市場</p>
     
   </div>
   <div class="legend">
@@ -50,6 +51,7 @@ h1{font-weight:900;font-size:clamp(28px,4.2vw,44px);line-height:1.05;letter-spac
 .ctl{background:var(--panel);border-bottom:1px solid var(--line);padding-block:14px}
 .ctl .wrap{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:end}
 [hidden]{display:none!important}
+header .src{margin:4px 0 2px;font-size:14px;opacity:.85}
 .cats button{position:relative}
 
 .mhint{margin:6px 0 -4px;padding-left:var(--lab);font-size:12px;color:var(--mute)}
@@ -97,11 +99,11 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 <section class="band ctl" aria-label="篩選"><div class="wrap">
   
   <label hidden class="f q adv">搜尋（水果／品種／產地，中日文都得）<input type="search" id="q" placeholder="例：シャイン、士多啤梨、熊本、廣島"></label>
-  <p class="bl">類別</p>
+  <p class="bl">按水果看當造期</p>
   <div class="cats" id="cats" role="group" aria-label="類別"></div>
   <label class="f" hidden>類別<select id="cat"></select></label>
     <label hidden class="f adv">水果<select id="fr"></select></label>
-  <label class="f adv">產地<select id="rg"></select></label>
+  <label class="f adv">按地區看特產水果<select id="rg"></select></label>
   <label hidden class="f adv">月份<select id="mo"></select></label>
   <label hidden class="chk adv"><input type="checkbox" id="pk">只看當造</label>
   <div hidden class="f adv">分組<div class="seg" role="group"><button type="button" id="byF" aria-pressed="true">按水果</button><button type="button" id="byR" aria-pressed="false">按產地</button></div></div>
