@@ -324,11 +324,11 @@ function render(){
   $('cats').innerHTML=`<button type="button" data-c="" aria-pressed="${S.cat===''&&!S.pick}"><span style="font-size:15px;line-height:28px">全部</span></button>`+D.cats.map((n,ci)=>`<button type="button" data-c="${ci}" aria-pressed="${S.cat===String(ci)||(!!S.pick&&S.pick.c===ci)}">${icImg(D.ic.c[ci])}${esc(n)}</button>`).join('');
   // 當造 bar：本月（或者揀咗嘅月份）當造嘅類別，按當造產地數排，受產地篩選影響；揀咗類別就顯示提示
   {const m=S.mo>=0?S.mo:M0;$('pkl').innerHTML=S.mo>=0?`${MN[m]}當造`:`本月當造<b>${MN[m]}</b>`;
-   if(S.cat!=='')$('pkb').innerHTML='<span class="none">請按回到本月</span>';
+   if(S.cat!=='')$('pkb').innerHTML='<span class="none">請按回到本月當造</span>';
    else{const rr=D.rows.filter(r=>(!S.rg||r.r===S.rg)&&segM(r,m).includes('D'));const n=ci=>rr.filter(r=>D.fruits[r.f].c===ci).length;
      const cs=D.cats.map((x,ci)=>ci).filter(n).sort((a,b)=>n(b)-n(a)||a-b);
      $('pkb').innerHTML=cs.map(ci=>`<button type="button" data-c="${ci}" aria-pressed="${!!S.pick&&S.pick.c===ci}">${icImg(D.ic.c[ci])}${esc(D.cats[ci])}</button>`).join('')||'<span class="none">冇當造</span>';}}
-  $('today').setAttribute('aria-pressed',String(S.mo<0&&S.cat===''&&!S.rg&&!S.pick));$('today').textContent=S.mo>=0?'回到本月當造':'本月';
+  {const home=S.mo<0&&S.cat===''&&!S.rg&&!S.pick;$('today').setAttribute('aria-pressed',String(home));$('today').textContent=home?'本月':'回到本月當造';}
   $('q').value=S.q;$('cat').value=S.cat;fillFr();fillRg();$('mo').value=S.mo;$('pk').checked=S.pk;
   $('byF').setAttribute('aria-pressed',S.by==='f');$('byR').setAttribute('aria-pressed',S.by==='r');
   $('soN').setAttribute('aria-pressed',S.so==='now');$('soP').setAttribute('aria-pressed',S.so!=='now');
