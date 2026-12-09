@@ -347,10 +347,12 @@ function render(){
     return n?`<span class="hot${p?' pk':''}">${when}當季 ${n}/${rs.length}</span>`:`<span class="hot off">${when}未有</span>`;};
   const order=[];let h='';
   if(by==='f'){
-    let fr=D.fruits.map((f,fi)=>({f,fi,rs:R.filter(r=>r.f===fi),all:B.filter(r=>r.f===fi)})).filter(x=>x.rs.length);
+    // 全年每個月都有貨嘅水果（每一行都係）冇季節性，排最尾，唔好長期霸住第一位
+    const allYr=rs=>rs.length>0&&rs.every(r=>{for(let m=0;m<12;m++)if(segM(r,m)==='...')return false;return true;});
+    let fr=D.fruits.map((f,fi)=>({f,fi,rs:R.filter(r=>r.f===fi),all:B.filter(r=>r.f===fi)})).filter(x=>x.rs.length).map(x=>({...x,yr:allYr(x.all)?1:0}));
     // 水果分數：最當季嗰個品種組嘅平均分（例如 12 月嘅早生みかん），少過 3 行嘅組按比例降權；同分再比全部行平均
-    if(MS){const k=rs=>[rs.filter(pkM).length,rs.length];fr=fr.map(x=>({...x,k:k(x.rs)})).sort((a,b)=>b.k[0]-a.k[0]||b.k[1]-a.k[1]||a.fi-b.fi);}
-    else if(sz) fr=fr.map(x=>{const gm=[...groupsOf(x.all).values()];const k=gm.length>1;return {...x,sc:Math.max(...gm.map(rs=>gScore(rs)*(k?Math.min(1,rs.length/3):1))),sa:gScore(x.all)};}).sort((a,b)=>b.sc-a.sc||b.sa-a.sa||a.fi-b.fi);
+    if(MS){const k=rs=>[rs.filter(pkM).length,rs.length];fr=fr.map(x=>({...x,k:k(x.rs)})).sort((a,b)=>a.yr-b.yr||b.k[0]-a.k[0]||b.k[1]-a.k[1]||a.fi-b.fi);}
+    else if(sz) fr=fr.map(x=>{const gm=[...groupsOf(x.all).values()];const k=gm.length>1;return {...x,sc:Math.max(...gm.map(rs=>gScore(rs)*(k?Math.min(1,rs.length/3):1))),sa:gScore(x.all)};}).sort((a,b)=>a.yr-b.yr||b.sc-a.sc||b.sa-a.sa||a.fi-b.fi);
     fr.forEach(({f,fi,rs,all})=>{
       h+=`<section class="grp"><h2>${icImg(D.ic.f[fi])}${esc(f.j)}${roHtml(f.j)}${chip(all)}${S.adv?`<button type="button" class="fxb" data-f="${fi}" aria-expanded="false">全類數字</button>`:''}<span class="sub"><small>${esc(f.z)}${f.z.includes(D.cats[f.c].replace(/類$/,''))?'':' · '+esc(D.cats[f.c])}</small></span></h2><div class="fx"></div>`;
       const multi=new Set(D.rows.filter(r=>r.f===fi).map(r=>r.g)).size>1;
