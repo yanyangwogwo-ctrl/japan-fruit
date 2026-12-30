@@ -8,54 +8,30 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Fetch the statistics listing and one monthly file
+      - name: Look at two monthly files
         run: |
           set +e
-          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"
-          curl -sS -L -m 60 -A "$UA" -o geppo.html -w "LISTING http=%{http_code} bytes=%{size_download} url=%{url_effective}\n" https://www.shijou.metro.tokyo.lg.jp/torihiki/geppo
-          python3 - <<'PY'
-          import re, html
-          s = open('geppo.html', encoding='utf-8', errors='replace').read()
-          print('TITLE', re.findall(r'<title>(.*?)</title>', s, re.S)[:1])
-          links = re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', s, re.S)
-          n = 0
-          for h, t in links:
-              if 'documents' in h or 'meisai' in h or '.xlsx' in h or '.csv' in h or '.zip' in h:
-                  t = re.sub(r'<[^>]+>', '', html.unescape(t)).strip()[:60]
-                  print('LINK', h, '|', t); n += 1
-          print('LINKS', n, 'of', len(links))
-          for m in re.finditer(r'meisai', s):
-              pass
-          print('TEXT', re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', s))[:1500])
-          PY
           pip -q install openpyxl >/dev/null 2>&1
           python3 - <<'PY'
-          import re, subprocess, sys, html
-          s = open('geppo.html', encoding='utf-8', errors='replace').read()
-          hrefs = [html.unescape(h) for h in re.findall(r'href="([^"]*meisai[^"]*)"', s)]
-          print('MEISAI', len(hrefs))
-          for h in hrefs[:40]: print('  ', h)
-          monthly = [h for h in hrefs if re.search(r'y\d{6}meisai', h)]
-          pick = monthly[:1] + monthly[-1:]
-          for i, h in enumerate(dict.fromkeys(pick)):
-              u = h if h.startswith('http') else 'https://www.shijou.metro.tokyo.lg.jp' + h
-              out = f'm{i}.bin'
-              r = subprocess.run(['curl', '-sS', '-L', '-m', '120', '-A', 'Mozilla/5.0', '-o', out, '-w', 'FILE http=%{http_code} bytes=%{size_download} type=%{content_type}', u], capture_output=True, text=True)
-              print(r.stdout, r.stderr[:200], u)
-              try:
-                  import openpyxl
-                  wb = openpyxl.load_workbook(out, read_only=True)
-                  print('SHEETS', wb.sheetnames)
-                  ws = wb.worksheets[0]
-                  cnt = 0; mk = {}; ym = set(); big = set()
-                  for j, row in enumerate(ws.iter_rows(values_only=True)):
-                      if j < 4: print('ROW', j, row)
-                      else:
-                          cnt += 1
-                          if len(row) > 7:
-                              mk[row[5]] = mk.get(row[5], 0) + 1; ym.add(row[1]); big.add(row[7])
-                  print('ROWS', cnt, 'YM', sorted(map(str, ym))[:5], 'MARKETS', mk, 'BIG', big)
-              except Exception as e:
-                  print('PARSE ERROR', repr(e)[:300])
-                  print(open(out, 'rb').read(300))
+          import subprocess, collections, openpyxl
+          B = 'https://www.shijou.metro.tokyo.lg.jp/documents/d/shijou/'
+          for name in ['y202611meisai_20261214', 'y202512meisai_20260119']:
+              out = name + '.xlsx'
+              r = subprocess.run(['curl', '-sS', '-L', '-m', '120', '-A', 'Mozilla/5.0', '-o', out, '-w', 'FILE http=%{http_code} bytes=%{size_download}', B + name], capture_output=True, text=True)
+              print(r.stdout, r.stderr[:200], name)
+              wb = openpyxl.load_workbook(out, read_only=True)
+              print('SHEETS', wb.sheetnames)
+              ws = wb.worksheets[0]
+              cnt = 0; mk = collections.Counter(); ym = collections.Counter(); big = collections.Counter(); ota = 0; otakg = 0; types = None; yuzu = 0
+              for j, row in enumerate(ws.iter_rows(values_only=True)):
+                  if j < 3: print('ROW', j, list(row))
+                  if j == 0: continue
+                  cnt += 1
+                  mk[row[5]] += 1; ym[row[1]] += 1; big[row[7]] += 1
+                  if row[5] == '大田市場' and row[7] and '果' in str(row[7]):
+                      ota += 1; otakg += (row[15] or 0)
+                      if types is None: types = [type(x).__name__ for x in row]; print('OTA FRUIT ROW', list(row))
+                  if row[5] == '大田市場' and row[11] == 'ゆず': yuzu += 1
+              print('ROWS', cnt, 'YM', dict(ym), 'MARKETS', dict(mk))
+              print('BIG', dict(big)); print('OTA fruit rows', ota, 'kg', otakg, 'yuzu rows', yuzu, 'types', types)
           PY
