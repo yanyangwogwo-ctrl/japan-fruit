@@ -52,6 +52,11 @@ print(f"period {win['label']} | coverage {cov}% | rows {len(old)} -> {len(new)} 
 if problems:
     print("NOT PUBLISHED:", "; ".join(problems))
     sys.exit(1)
+same = all(os.path.exists(os.path.join(ROOT, f)) and
+           open(os.path.join(HERE, f), "rb").read() == open(os.path.join(ROOT, f), "rb").read() for f in ("index.html", "cmp.json"))
+if same:
+    print("identical to what is published; nothing to do")   # last_update.json keeps describing the last real update
+    sys.exit(0)
 json.dump(summary, open(os.path.join(HERE, "last_update.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 for f in ("index.html", "cmp.json"):
     shutil.copyfile(os.path.join(HERE, f), os.path.join(ROOT, f))

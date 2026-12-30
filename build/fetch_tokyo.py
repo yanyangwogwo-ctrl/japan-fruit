@@ -110,8 +110,10 @@ def main():
         w = csv.writer(f)
         w.writerow(["ym", "market", "chu", "code", "item", "pref", "dom", "kg", "yen"])
         w.writerows(rows)
+    same = files == old.get("files")   # a forced rebuild of the same files keeps the record of the last real update
     win = {"months": months, "files": files, "label": label(months), "domestic_t": total_t,
-           "fetched": today.isoformat(), "previous_months": old.get("months")}
+           "fetched": old.get("fetched") if same else today.isoformat(),
+           "previous_months": old.get("previous_months") if same else old.get("months")}
     json.dump(win, open(WIN_OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(len(rows), "rows |", win["label"], "|", f"{total_t:,.0f} t domestic")
     out("changed", "true")

@@ -369,7 +369,10 @@ out = {
 }
 # 大田市場 (東京都 市場統計情報, newest 12 months): per-row monthly tonnes behind the calendar, and per-fruit item totals
 OTA = json.load(open("ota.json", encoding="utf-8"))
-out["otaP"] = json.load(open("src/tokyo_window.json", encoding="utf-8"))["label"]   # the period those 12 months cover
+WIN = json.load(open("src/tokyo_window.json", encoding="utf-8"))
+out["otaP"] = WIN["label"]   # the period those 12 months cover, e.g. 2025年12月–2026年11月 (or just 2026 for a calendar year)
+_a, _b = WIN["months"][0], WIN["months"][-1]
+out["otaS"] = WIN["label"] if "年" not in WIN["label"] else f"{_a[:4]}/{int(_a[4:])}–{_b[:4]}/{int(_b[4:])}"   # short form for narrow labels
 out["ota"] = [None if (r["k"] or r.get("m")) else (lambda o: o and [o["v"], o["sh"], o["it"]])(OTA["rows"].get(f"{F[r['f']]}|{r['g']}|{r['r']}")) for r in D["rows"]]
 out["otaF"] = [OTA["fruit"].get(fj, []) for fj in F]
 assert all(o for r, o in zip(D["rows"], out["ota"]) if r["k"] == 0 and not r.get("m"))
