@@ -1,0 +1,57 @@
+name: Update market data
+
+on:
+  schedule:
+    # 11:17 Hong Kong time on the 20th to the 25th of every month. The first run that finds a new
+    # monthly file updates the site; the later ones find nothing new and stop.
+    - cron: "17 3 20-25 * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild even when there is no new monthly file
+        type: boolean
+        default: false
+      fetch_only:
+        description: Only refresh the data files, do not rebuild the site
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-market-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the spreadsheet reader
+        run: python -m pip install --quiet openpyxl==3.1.5
+      - name: Fetch the newest 12 monthly files
+        id: fetch
+        run: python build/fetch_tokyo.py ${{ inputs.force && '--force' || '' }}
+      - name: Rebuild the site and check it
+        if: steps.fetch.outputs.changed == 'true' && !inputs.fetch_only
+        run: |
+          sh build/build_all.sh
+          python build/check.py
+      - name: Commit
+        if: steps.fetch.outputs.changed == 'true'
+        env:
+          LABEL: ${{ steps.fetch.outputs.label }}
+          FETCH_ONLY: ${{ inputs.fetch_only }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add build/src/tokyo_fruit.csv build/src/tokyo_window.json
+          if [ "$FETCH_ONLY" != "true" ]; then git add build/last_update.json index.html cmp.json; fi
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git commit -m "Update 大田市場 data: $LABEL"
+          git push

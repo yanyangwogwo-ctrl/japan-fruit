@@ -302,7 +302,7 @@ const lab=(n,i)=>n===36?pn(i):MN[i];
 function capOf(vals,n,unit){const p=peakI(vals);return `全年約 ${ft(sum(vals))} ${unit}`+(p>=0?` · 高峰 ${lab(n,p)}（${ft(vals[p])} ${unit}）`:'');}
 function series(src,items,P){const its=items.map(k=>src[k]);if(P){const s=addA(its.map(x=>x.r&&x.r[P]),12);return s;}return addA(its.map(x=>x.t),12);}
 function panel(r){const c=CMP.combos[CMP.row[r.i]];const ex=c[5];const P=r.r;const out=[];const f=D.fruits[r.f];
-  const o=CMP.ota&&CMP.ota[r.i];if(o)out.push(block('大田市場','東京都 2025 月別',o[0],12,(i,x)=>`${MN[i]}：${ft(x)} t`,`${o[2]} · ${P}產 · `+capOf(o[0],12,'t')+` · 佔大田市場國產 ${o[1]}%`));
+  const o=CMP.ota&&CMP.ota[r.i];if(o)out.push(block('大田市場','東京都 '+(CMP.otaP||'')+' 月別',o[0],12,(i,x)=>`${MN[i]}：${ft(x)} t`,`${o[2]} · ${P}產 · `+capOf(o[0],12,'t')+` · 佔大田市場國產 ${o[1]}%`));
   if(ex[0]){const it=CMP.maff[c[0]];const v=P?it.r[P]:it.t;if(v){const tip=(i,x)=>`${pn(i)}：${ft(x)} t`;
     out.push(block('全國市場','農水省 2025 旬別',v,36,tip,`${c[0]} · `+(P?`${P}產（只計該旬頭 5 位產地）· `:'全國 · ')+capOf(v,36,'t')+(P?` · 佔全國約 ${Math.round(100*sum(v)/sum(it.t))}%`:'')));}}
   if(ex[1]){const its=c[1].map(k=>CMP.ngy[k]);const v=P?addA(its.map(x=>x.r[P]),12):addA(its.map(x=>x.t),12);const pr=its.length===1?its[0].p:null;
@@ -319,7 +319,7 @@ function panel(r){const c=CMP.combos[CMP.row[r.i]];const ex=c[5];const P=r.r;con
 function fruitPanel(fi){const cs=[...new Set(D.rows.filter(r=>r.f===fi).map(r=>CMP.row[r.i]))].map(i=>CMP.combos[i]);
   const uniq=a=>[...new Set(a)];const M=uniq(cs.map(c=>c[0]).filter(Boolean)),N=uniq(cs.flatMap(c=>c[1])),FK=uniq(cs.flatMap(c=>c[2])),TK=uniq(cs.flatMap(c=>c[3])),HK=uniq(cs.flatMap(c=>c[4])),OS=CMP.os?uniq(cs.flatMap(c=>c[6]||[])):[];
   const sec=(t,lines)=>lines.length?`<h4>${esc(t)}</h4>`+lines.join(''):'';const out=[];
-  out.push(sec('大田市場（東京都 2025，月別・國產）',((CMP.otaF||[])[fi]||[]).map(([k,t])=>block(k,'大田',t,12,(i,x)=>`${MN[i]}：${ft(x)} t`,capOf(t,12,'t')))));
+  out.push(sec('大田市場（東京都 '+(CMP.otaP||'')+'，月別・國產）',((CMP.otaF||[])[fi]||[]).map(([k,t])=>block(k,'大田',t,12,(i,x)=>`${MN[i]}：${ft(x)} t`,capOf(t,12,'t')))));
   out.push(sec('全國主要市場（農水省 2025，旬別）',M.map(k=>{const it=CMP.maff[k];return block(k,'全國',it.t,36,(i,x)=>`${pn(i)}：${ft(x)} t`+(it.p&&it.p[i]?` · 均價 ${it.p[i]} 円/kg`:''),capOf(it.t,36,'t'));})));
   out.push(sec('名古屋市場（2025，月別・國產）',N.map(k=>{const it=CMP.ngy[k];return block(k,'名古屋',it.t||[],12,(i,x)=>`${MN[i]}：${ft(x)} t`+(it.p&&it.p[i]?` · 均價 ${it.p[i]} 円/kg`:''),capOf(it.t||[],12,'t'));})));
   out.push(sec('大阪府市場（2025，月別・國產）',OS.map(k=>{const it=CMP.os[k];return block(k,'大阪府',it.t||[],12,(i,x)=>`${MN[i]}：${ft(x)} t`,capOf(it.t||[],12,'t'));})));

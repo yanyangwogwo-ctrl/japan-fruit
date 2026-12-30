@@ -1,0 +1,9 @@
+# intermediate build output; the published copies are index.html and cmp.json at the repo root
+data.json
+ota.json
+romaji.json
+index.html
+cmp.json
+t.js
+*.log
+__pycache__/
